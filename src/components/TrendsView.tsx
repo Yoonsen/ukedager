@@ -4,6 +4,7 @@ import type { CorpusSet } from '../corpora';
 import { downloadCsv, parseWords } from '../format';
 import { movingAverage } from '../stats';
 import { WEEKDAY_NAMES } from '../weekdays';
+import { Pending } from './Pending';
 import { LineChart } from './LineChart';
 
 interface Props {
@@ -15,15 +16,15 @@ export function TrendsView({ set }: Props) {
   const [smooth, setSmooth] = useState(3);
   const [minPapers, setMinPapers] = useState(20);
   const [result, setResult] = useState<{ word: string; data: MultiTrendResponse; ms: number } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<{ startedAt: number; word: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const run = async () => {
     const word = parseWords(input)[0];
     if (!word) return;
-    setBusy(true);
-    setError(null);
     const t0 = performance.now();
+    setBusy({ startedAt: t0, word });
+    setError(null);
     try {
       const data = await fetchTrends(
         word,
@@ -35,7 +36,7 @@ export function TrendsView({ set }: Props) {
     } catch (e) {
       setError((e as Error).message);
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -79,7 +80,7 @@ export function TrendsView({ set }: Props) {
         }}
       >
         <input className="text-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="vold" />
-        <button type="submit" className="primary" disabled={busy}>
+        <button type="submit" className="primary" disabled={!!busy}>
           {busy ? 'Henter …' : 'Vis trend'}
         </button>
         <label className="inline">
@@ -101,9 +102,12 @@ export function TrendsView({ set }: Props) {
           aviser
         </label>
       </form>
+      {busy && (
+        <Pending label={`Henter trenden for «${busy.word}» i sju ukedagskorpus`} startedAt={busy.startedAt} />
+      )}
       {error && <p className="error">{error}</p>}
       {result && (
-        <>
+        <div className={busy ? 'stale' : undefined}>
           <LineChart
             title={`«${result.word}» per ukedag, ${set.yearFrom}–${set.yearTo}${smooth > 1 ? `, glidende snitt over ${smooth} år` : ''}`}
             years={years}
@@ -117,7 +121,7 @@ export function TrendsView({ set }: Props) {
           <div className="row-actions">
             <button onClick={csv}>Last ned CSV</button>
           </div>
-        </>
+        </div>
       )}
     </section>
   );

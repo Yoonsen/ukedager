@@ -7,6 +7,7 @@ import { LineChart } from './components/LineChart';
 import { WordsView } from './components/WordsView';
 import { TrendsView } from './components/TrendsView';
 import { TypicalView } from './components/TypicalView';
+import { Pending } from './components/Pending';
 
 type Tab = 'words' | 'trends' | 'typical';
 
@@ -20,7 +21,7 @@ export default function App() {
   const [yearFrom, setYearFrom] = useState(1950);
   const [yearTo, setYearTo] = useState(1959);
   const [set, setSet] = useState<CorpusSet | null>(null);
-  const [building, setBuilding] = useState(false);
+  const [building, setBuilding] = useState<{ startedAt: number; from: number; to: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<ServerBusyInfo | null>(null);
   const [tab, setTab] = useState<Tab>('words');
@@ -35,14 +36,14 @@ export default function App() {
     abortRef.current?.abort();
     const ac = new AbortController();
     abortRef.current = ac;
-    setBuilding(true);
+    setBuilding({ startedAt: performance.now(), from, to });
     setError(null);
     try {
       setSet(await buildCorpusSet(from, to, ac.signal));
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setError((e as Error).message);
     } finally {
-      if (abortRef.current === ac) setBuilding(false);
+      if (abortRef.current === ac) setBuilding(null);
     }
   };
 
@@ -100,7 +101,7 @@ export default function App() {
               onChange={(e) => setYearTo(Number(e.target.value))}
             />
           </label>
-          <button type="submit" className="primary" disabled={building}>
+          <button type="submit" className="primary" disabled={!!building}>
             {building ? 'Lager korpus …' : 'Lag sju korpus'}
           </button>
           {set && (
@@ -109,6 +110,9 @@ export default function App() {
             </span>
           )}
         </form>
+        {building && (
+          <Pending label={`Lager sju ukedagskorpus for ${building.from}–${building.to}`} startedAt={building.startedAt} />
+        )}
         {error && <p className="error">{error}</p>}
         {set && (
           <>

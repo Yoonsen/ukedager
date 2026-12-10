@@ -4,6 +4,7 @@ import { booksPerYear, sundayShare, type CorpusSet } from '../corpora';
 import { downloadCsv, formatNumber } from '../format';
 import { mergeChunks, planYearChunks, typicalWords, type MergedVocab, type TypicalWord, type VocabChunk } from '../stats';
 import { WEEKDAY_NAMES } from '../weekdays';
+import { Pending } from './Pending';
 
 interface Props {
   set: CorpusSet;
@@ -32,7 +33,7 @@ export function TypicalView({ set }: Props) {
   const [reverse, setReverse] = useState(false);
   const [rowsShown, setRowsShown] = useState(50);
   const [merged, setMerged] = useState<{ key: string; m: MergedVocab } | null>(null);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number; startedAt: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -53,7 +54,8 @@ export function TypicalView({ set }: Props) {
     const ac = new AbortController();
     abortRef.current = ac;
     setError(null);
-    setProgress({ done: 0, total: jobs.length });
+    const startedAt = performance.now();
+    setProgress({ done: 0, total: jobs.length, startedAt });
     const chunks: VocabChunk[] = [];
     let done = 0;
     // One chunk: a corpus for the weekday and year range, then its word list. Split if still too large.
@@ -83,7 +85,7 @@ export function TypicalView({ set }: Props) {
         jobs.map((j) => async () => {
           await fetchChunk(j.weekday, j.from, j.to);
           done++;
-          setProgress({ done, total: jobs.length });
+          setProgress({ done, total: jobs.length, startedAt });
         }),
         2,
         ac.signal
@@ -177,6 +179,13 @@ export function TypicalView({ set }: Props) {
           {jobs.length > 40 && ' Det kan ta flere minutter første gang.'}
         </span>
       </div>
+      {progress && (
+        <Pending
+          label="Henter ordlister"
+          detail={`${progress.done} av ${progress.total} biter ferdige${progress.done === 0 ? '; et kaldt kall kan ta et halvt minutt' : ''}`}
+          startedAt={progress.startedAt}
+        />
+      )}
       {error && <p className="error">{error}</p>}
 
       {share < 0.2 && m && (

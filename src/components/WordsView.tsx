@@ -4,6 +4,7 @@ import type { CorpusSet } from '../corpora';
 import { downloadCsv, formatNumber, parseWords } from '../format';
 import { poissonInterval } from '../stats';
 import { SERIES_COLORS, WEEKDAY_NAMES } from '../weekdays';
+import { Pending } from './Pending';
 import { WeekBarChart, type BarSeries } from './WeekBarChart';
 
 type Metric = 'perMillion' | 'docShare';
@@ -18,14 +19,14 @@ export function WordsView({ set }: Props) {
   const [input, setInput] = useState('vold');
   const [metric, setMetric] = useState<Metric>('perMillion');
   const [result, setResult] = useState<{ words: string[]; unknown: string[]; perDay: CountsResponse[] } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<{ startedAt: number; words: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showTable, setShowTable] = useState(false);
 
   const run = async () => {
     const words = parseWords(input).slice(0, MAX_WORDS);
     if (!words.length) return;
-    setBusy(true);
+    setBusy({ startedAt: performance.now(), words });
     setError(null);
     try {
       const perDay: CountsResponse[] = new Array(7);
@@ -39,7 +40,7 @@ export function WordsView({ set }: Props) {
     } catch (e) {
       setError((e as Error).message);
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -98,7 +99,7 @@ export function WordsView({ set }: Props) {
         }}
       >
         <input className="text-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="vold, krig" />
-        <button type="submit" className="primary" disabled={busy}>
+        <button type="submit" className="primary" disabled={!!busy}>
           {busy ? 'Teller …' : 'Tell'}
         </button>
         <label className="inline">
@@ -109,12 +110,19 @@ export function WordsView({ set }: Props) {
           </select>
         </label>
       </form>
+      {busy && (
+        <Pending
+          label={`Teller ${busy.words.map((w) => `«${w}»`).join(', ')} i sju ukedagskorpus`}
+          detail="første gang tar det ofte noen sekunder"
+          startedAt={busy.startedAt}
+        />
+      )}
       {error && <p className="error">{error}</p>}
       {result && result.unknown.length > 0 && (
         <p className="note">Finnes ikke i ordlisten: {result.unknown.join(', ')}</p>
       )}
       {result && series.length > 0 && (
-        <>
+        <div className={busy ? 'stale' : undefined}>
           <WeekBarChart
             title={`${series.map((s) => `«${s.label}»`).join(', ')} per ukedag, aviser ${set.yearFrom}–${set.yearTo}`}
             series={series}
@@ -161,7 +169,7 @@ export function WordsView({ set }: Props) {
               </tbody>
             </table>
           )}
-        </>
+        </div>
       )}
     </section>
   );
