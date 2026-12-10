@@ -13,6 +13,13 @@ npm run build    # statisk side i dist/
 
 Appen går mot den offentlige API-en. Sett `VITE_API_BASE` for å bruke en annen instans.
 
+## Publisering som PWA
+
+`.github/workflows/deploy.yml` bygger og publiserer `dist/` til GitHub Pages ved push til `main` (som i neo-dhlab).
+Slå på Pages med kilden «GitHub Actions» i repoets innstillinger. Appen har manifest og en enkel service worker,
+så den kan installeres. Service workeren lagrer bare selve appen, aldri svar fra API-en, og henter alltid fra nettet
+først, slik at et nytt bygg vises med en gang.
+
 ## Hva appen gjør
 
 **Sju korpus.** Du velger et årsspenn, og appen lager ett avis-korpus per ukedag med `POST /corpus`:
