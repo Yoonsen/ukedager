@@ -59,6 +59,19 @@ export default function App() {
   if (set) for (let y = set.yearFrom; y <= set.yearTo; y++) years.push(y);
 
   return (
+    <>
+      {/* Top bar in Aubergine (NB design profile): it frames the app and stays out of the way of the work area. */}
+      <header className="topbar">
+        <div className="topbar-inner">
+          <a className="brand" href="https://www.nb.no/" title="Nasjonalbiblioteket">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 24" width="15" height="21" aria-hidden="true">
+              <path d="M1.4 7.8c.6 0 1.1-.5 1.1-1.1s-.5-1-1.1-1C.8 5.7.3 6.2.3 6.8c0 .5.5 1 1.1 1zM12.2 23.7c.6 0 1.1-.5 1.1-1.1 0-.6-.5-1.1-1.1-1.1-.6 0-1.1.5-1.1 1.1 0 .7.5 1.1 1.1 1.1zM4.1.3v19.8h12.6V.3H4.1zm2.7 7.5c-.6 0-1.1-.5-1.1-1.1s.5-1.1 1.1-1.1c.6 0 1.1.5 1.1 1.1s-.5 1.1-1.1 1.1zm5.3 10.6c-.6 0-1.1-.5-1.1-1.1s.5-1.1 1.1-1.1 1.1.5 1.1 1.1-.5 1.1-1.1 1.1zm0-5.3c-.6 0-1.1-.5-1.1-1.1s.5-1.1 1.1-1.1 1.1.5 1.1 1.1-.5 1.1-1.1 1.1zm0-5.3c-.6 0-1.1-.5-1.1-1.1s.5-1.1 1.1-1.1 1.1.5 1.1 1.1-.5 1.1-1.1 1.1z" />
+            </svg>
+            <span className="brand-name">Nasjonalbiblioteket</span>
+          </a>
+          <span className="brand-app">DHLAB · Ukedager</span>
+        </div>
+      </header>
     <div className="app">
       <header className="masthead">
         <h1>Ukedagene i avisene</h1>
@@ -203,5 +216,6 @@ export default function App() {
         etter ISO, 1 = mandag.
       </footer>
     </div>
+    </>
   );
 }

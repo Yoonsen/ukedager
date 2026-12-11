@@ -1,12 +1,26 @@
+/*
+ * Colours follow the NB design profile (nb.no/design): the Standard colour volume, Aubergine on Fersken 20, with
+ * an Aubergine top bar; in dark mode Fersken on Aubergine. Three zones: the top bar frames the app, the corpus
+ * panel is information on a Fersken 40 tint, and white with a border means a field you can type in. The weekday
+ * slots keep their validated categorical order.
+ */
 :root {
   color-scheme: light;
+  --page: #fdf2f2;
   --surface: #ffffff;
-  --surface-subtle: #f5f5f3;
-  --border: #dcdcd8;
-  --text-primary: #191919;
-  --text-secondary: #666666;
-  --grid: #e6e6e3;
-  --accent: #1b64be;
+  --surface-subtle: #fbe9e9;
+  --border: #e2c6c8;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b4f66;
+  --grid: #f0dada;
+  --accent: #40263e;
+  --accent-hover: #550029;
+  --on-accent: #fdf2f2;
+  --topbar-bg: #40263e;
+  --topbar-text: #fdf2f2;
+  --topbar-muted: #d8c2d3;
+  --strip-bg: #ffebeb;
+  --strip-line: #dcb9bd;
   --warning-bg: #fff4dc;
   --warning-border: #f2a600;
   --error: #b3261e;
@@ -22,22 +36,31 @@
   font-size: 15px;
   line-height: 1.45;
   color: var(--text-primary);
-  background: var(--surface-subtle);
+  background: var(--page);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --surface: #191919;
-    --surface-subtle: #222222;
-    --border: #3a3a3a;
-    --text-primary: #efefef;
-    --text-secondary: #9c9c9c;
-    --grid: #333333;
-    --accent: #6aabf1;
+    --page: #1f0f24;
+    --surface: #2d1832;
+    --surface-subtle: #25122a;
+    --border: #523557;
+    --text-primary: #fdf2f2;
+    --text-secondary: #cbbac9;
+    --grid: #40263e;
+    --accent: #f3d9c9;
+    --accent-hover: #ffebeb;
+    --on-accent: #40263e;
+    --topbar-bg: #40263e;
+    --topbar-text: #fdf2f2;
+    --topbar-muted: #d8c2d3;
+    --strip-bg: #34203a;
+    --strip-line: #5e4063;
     --warning-bg: #3a2e12;
     --warning-border: #d28e05;
     --error: #ff8a80;
+    /* Validated against the dark surface #2d1832. */
     --s1: #338ced;
     --s2: #e76624;
     --s3: #00a888;
@@ -73,7 +96,47 @@ code {
   font-size: 0.9em;
 }
 
-.corpus-panel,
+/* The top bar: brand and app name, quiet. */
+.topbar {
+  background: var(--topbar-bg);
+  color: var(--topbar-text);
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 9px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--topbar-text);
+  text-decoration: none;
+  font-weight: 600;
+}
+.brand svg {
+  fill: #ffebeb;
+}
+.brand-app {
+  color: var(--topbar-muted);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
+}
+
+/* The corpus panel: what you look at, on a tint; fields stay white. */
+.corpus-panel {
+  background: var(--strip-bg);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.corpus-panel table.days th,
+.corpus-panel table.days td {
+  border-bottom-color: var(--strip-line);
+}
 .view {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -134,7 +197,16 @@ button:disabled {
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
+  font-weight: 600;
+}
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.corpus-panel button:not(.primary):not(.link) {
+  background: transparent;
+  border-color: var(--strip-line);
 }
 button.link {
   background: none;
@@ -153,6 +225,8 @@ button.more {
   margin-top: 18px;
 }
 .tabs button {
+  background: transparent;
+  border-color: transparent;
   border-bottom: none;
   border-radius: 8px 8px 0 0;
   padding: 7px 16px;
@@ -160,6 +234,7 @@ button.more {
 }
 .tabs button.on {
   background: var(--surface);
+  border-color: var(--border);
   font-weight: 600;
   position: relative;
 }
@@ -180,7 +255,7 @@ button.more {
 .segmented button.on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .warning {
